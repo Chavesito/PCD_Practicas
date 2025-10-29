@@ -19,8 +19,9 @@ public class Productor extends Thread {
     @Override
     public void run() {
         Random random = new Random();
+        System.out.println("Inicia el hilo: " + getName());
         for (int i = 0; i < 10; i++) {
-            int numero = random.nextInt(100);  
+            int numero =random.nextInt(100);  
             try {
                 pila.Apila(numero);
                 System.out.println(getName() + " apila: " + numero);

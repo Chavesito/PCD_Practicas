@@ -57,11 +57,11 @@ public class UsaPila {
 
         
         Consumidor cons1 = new Consumidor(pila);
+        Thread tCons1 = new Thread(cons1);
+        tCons1.setName("Consumidor-1");
         Consumidor cons2 = new Consumidor(pila);
-
-        Thread tCons1 = new Thread(cons1, "Consumidor-1");
         Thread tCons2 = new Thread(cons2, "Consumidor-2");
-
+        tCons2.setName("Consumidor-2");
        
         prod1.start();
         prod2.start();
