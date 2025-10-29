@@ -12,45 +12,50 @@ import java.util.concurrent.TimeUnit;
  */
 public class PilaFrame extends Frame {
     public static void main(String[] args) {
-        // Crear ventana
         PilaFrame frame = new PilaFrame();
-        frame.setTitle("Visualización de la Pila");
-        frame.setSize(400, 300);
+        frame.setTitle("Práctica 4 - Pila sincronizada con hilos");
+        frame.setSize(500, 400);
         frame.setBackground(Color.WHITE);
         frame.setLayout(new BorderLayout());
 
-        // Crear canvas y pila
         CanvasPila canvas = new CanvasPila();
         PilaLenta pila = new PilaLenta(10);  
-        pila.setCanvas(canvas);              
+        pila.setCanvas(canvas);             
 
-        // Añadir canvas al frame
         frame.add(canvas, BorderLayout.CENTER);
         frame.setVisible(true);
 
-        // Crear productor y consumidor
-        Productor prod = new Productor(pila);
-        prod.setName("Productor");
 
+        Productor p1 = new Productor(pila); p1.setName("P1");
+        Productor p2 = new Productor(pila); p2.setName("P2");
+        Productor p3 = new Productor(pila); p3.setName("P3");
+        Productor p4 = new Productor(pila); p4.setName("P4");
+
+        
         Consumidor cons = new Consumidor(pila);
-        Thread hiloCons = new Thread(cons, "Consumidor");
+        Thread tCons = new Thread(cons, "Consumidor");
 
-        // Lanzar hilos
-        prod.start();
-        hiloCons.start();
+        
+        p1.start();
+        p2.start();
+        p3.start();
+        p4.start();
+        tCons.start();
 
-        // Esperar que terminen
+       
         try {
-            prod.join();
-            hiloCons.join();
+            p1.join();
+            p2.join();
+            p3.join();
+            p4.join();
+            tCons.join();
 
-            // Esperar 3 segundos
             TimeUnit.SECONDS.sleep(3);
         } catch (InterruptedException e) {
-            System.out.println("Error al esperar: " + e.getMessage());
+            System.out.println("Error al esperar hilos: " + e.getMessage());
         }
 
-        // Cerrar ventana
+        
         frame.setVisible(false);
         frame.dispose();
     }

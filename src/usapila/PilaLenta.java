@@ -40,54 +40,77 @@ public class PilaLenta implements IPila {
     }
 
     public synchronized void Apila(Object elemento) throws Exception {
-        if (pilallena()) {
-            Thread.sleep(100);
-            if (canvas != null) canvas.avisa("PILA LLENA");
-            throw new Exception("La pila está llena");
+        int intentos = 0;
+
+        while (pilallena()) {
+            intentos++;
+            if (intentos >= 3) {
+                if (canvas != null) {
+                    canvas.avisa("PILA LLENA");
+                }
+                throw new Exception(Thread.currentThread().getName() + " no pudo apilar después de 3 intentos");
+            }
+
+            System.out.println(Thread.currentThread().getName() + " espera para apilar (intento " + intentos + ")");
+            wait();
         }
 
-        Thread.sleep(100);
         datos[cima] = elemento;
-
-        Thread.sleep(100);
         cima++;
-
-        Thread.sleep(100);
         numelementos++;
+
+        System.out.println(Thread.currentThread().getName() + " apiló: " + elemento);
 
         if (canvas != null) {
             canvas.representa(datos, cima, numelementos);
         }
+
+        notifyAll(); 
     }
 
     public synchronized Object Desapila() throws Exception {
-        if (pilavacia()) {
-            Thread.sleep(100);
-            if (canvas != null) canvas.avisa("PILA VACÍA");
-            throw new Exception("La pila esta vacia");
+        int intentos = 0;
+
+        while (pilavacia()) {
+            intentos++;
+            if (intentos >= 3) {
+                if (canvas != null) {
+                    canvas.avisa("PILA VACÍA");
+                }
+                throw new Exception(Thread.currentThread().getName() + " no pudo desapilar después de 3 intentos");
+            }
+
+            System.out.println(Thread.currentThread().getName() + " espera para desapilar (intento " + intentos + ")");
+            wait();  
         }
 
-        Thread.sleep(100);
         cima--;
-
-        Thread.sleep(100);
         numelementos--;
-
-        Thread.sleep(100);
         Object elemento = datos[cima];
         datos[cima] = null;
 
-        if (canvas != null) canvas.representa(datos, cima, numelementos);
-        
+        System.out.println(Thread.currentThread().getName() + " desapiló: " + elemento);
+
+        if (canvas != null) {
+            canvas.representa(datos, cima, numelementos);
+        }
+
+        notifyAll(); 
         return elemento;
     }
 
     public Object Primero() throws Exception {
         if (pilavacia()) {
-            if (canvas != null) canvas.avisa("PILA VACÍA");
+            if (canvas != null) {
+                canvas.avisa("PILA VACÍA");
+            }
             throw new Exception("La pila está vacía");
         }
 
         return datos[cima - 1];
     }
+    
+    public synchronized void finalizar() {
+    notifyAll();
+}
 }

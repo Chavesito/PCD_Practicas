@@ -3,14 +3,17 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package usapila;
+
 import java.util.Random;
+
 /**
  *
  * @author Leonardo Chavez
  */
 public class Productor extends Thread {
 
-    private PilaLenta pila;  
+    private PilaLenta pila;
+    private Random random = new Random();
 
     public Productor(PilaLenta pila) {
         this.pila = pila;
@@ -18,15 +21,21 @@ public class Productor extends Thread {
 
     @Override
     public void run() {
-        Random random = new Random();
-        System.out.println("Inicia el hilo: " + getName());
-        for (int i = 0; i < 10; i++) {
-            int numero =random.nextInt(100);  
+        for (int i = 0; i < 15; i++) {
+            int num = random.nextInt(100);  
+
             try {
-                pila.Apila(numero);
-                System.out.println(getName() + " apila: " + numero);
+                pila.Apila(num);
+                System.out.println(getName() + " apiló: " + num);
             } catch (Exception e) {
-                System.out.println(getName() + " error al apilar: " + e.getMessage());
+                System.out.println(getName() + " error: " + e.getMessage());
+                break; 
+            }
+
+            try {
+                Thread.sleep((1 + random.nextInt(3)) * 1000);
+            } catch (InterruptedException e) {
+                System.out.println(getName() + " interrumpido.");
             }
         }
     }
